@@ -92,9 +92,9 @@ groupe. Aucune contribution extérieure n'est nécessaire pour le faire vivre.
   ne l'a encore essayé sur un téléphone dans une réunion. **iPhone/iPad : pas encore** ; Zoom
   demande un identifiant d'équipe Apple Developer, que le groupe n'a pas (section 10).
 - **Publication sur le Zoom Marketplace** : décidée le 28 novembre 2026, en **« Unlisted »** (pas
-  dans la recherche du Marketplace, installable par lien) et **disponible en Europe**. Le dossier de
-  l'onglet *Production* est rempli (section 7.1), sauf l'identité légale de l'éditeur pour l'Europe.
-  ASBot n'est pas encore soumis à Zoom.
+  dans la recherche du Marketplace, installable par lien), **sans l'Europe** (décision de Gerico,
+  28 novembre, 14 h 35). Le dossier est complet, mais **la soumission est bloquée** : Zoom exige de
+  vérifier le domaine `pages.dev`, qui appartient à Cloudflare (section 7.1). ASBot n'est pas soumis.
 
 ### La limite Linux et comment la contourner
 
@@ -153,7 +153,8 @@ ASBot/
     ├── privacy/index.html ← politique de confidentialité (FR + EN), exigée par Zoom
     ├── terms/index.html   ← conditions d'utilisation (FR + EN)
     ├── support/index.html ← page d'aide (FR + EN)
-    └── docs/index.html    ← ajouter, utiliser et retirer ASBot dans Zoom (FR + EN)
+    ├── docs/index.html    ← ajouter, utiliser et retirer ASBot dans Zoom (FR + EN)
+    └── ZOOM_verify_….html ← fichier de vérification de domaine de Zoom (ne pas modifier, section 7.1)
 ```
 
 Les quatre pages `privacy`, `terms`, `support` et `docs` existent pour la publication sur le Zoom
@@ -581,8 +582,10 @@ Eury dans `/home/gmusic/salix/production/asbot-manifest-backups/`. Ils ne contie
 ### 7.1 Publication sur le Marketplace (onglet Production)
 
 Décidé le 28 novembre 2026 : publier ASBot en **« Unlisted »** (il n'apparaît pas dans la recherche
-du Marketplace et s'installe par le lien de sa fiche) et le rendre **disponible en Europe**. Ce
-réglage de visibilité peut être changé à tout moment (*App listing → EU & discoverability*).
+du Marketplace et s'installe par le lien de sa fiche). Le même jour à 14 h 35, Gerico a décidé de
+**retirer l'Europe** (« Available in the EU » désactivé, confirmé par Zoom : « EU users will not be
+able to access your app »), ce qui supprime l'exigence de l'identité légale de l'éditeur. Ces deux
+réglages peuvent être changés à tout moment (*App listing → EU & discoverability*).
 
 **Déjà rempli le 28 novembre 2026, onglet Production** (chaque page relue après rechargement) :
 
@@ -602,19 +605,47 @@ réglage de visibilité peut être changé à tout moment (*App listing → EU &
   aux jetons de webhook, parce qu'ASBot ne reçoit aucun événement de Zoom. « Non » à la conservation
   de données d'utilisateurs Zoom.
 
-**Reste à faire pour soumettre :**
+**Page *Publish*, état au 28 novembre 2026 :**
 
-1. *App listing → EU & discoverability* : **l'identité légale de l'éditeur** (nom, adresse,
-   courriel, téléphone, 4 derniers chiffres d'un compte bancaire, numéro d'entreprise de type DUNS,
-   nom de la banque, pièce d'identité ou d'enregistrement, et la déclaration). La personne
-   responsable du groupe la saisit **directement dans la page**. Ces renseignements ne vont jamais
-   dans ce guide ni dans un chat. Si le groupe n'a pas de numéro ou de document d'enregistrement,
-   on peut désactiver « Available in the EU » pour soumettre sans eux.
-2. *Publish* : vérifier que la liste « The following fields are required » est vide, puis
-   **Submit for review**.
-3. Pendant la relecture, Zoom écrit au contact développeur (le courriel de service du groupe).
-   Quelqu'un doit surveiller cette boîte et répondre. Zoom pourrait signaler le lien PayPal du bouton
-   **7e Tradition** (sa règle sur les liens de paiement externes sur mobile).
+- La liste « The following fields are required » est **vide**.
+- *Release notes for the app reviewer* : rempli en anglais (comment tester, le cas du domaine, le
+  lien de la 7e Tradition) ; gardé après rechargement.
+- *App activation* : « Activate my app immediately after it is approved ».
+- *Test account* : « No account required ».
+- Les cases « I agree to Zoom's Marketplace developer agreement » et « …all information and
+  statements provided on this form are true and correct » : la seconde se décoche quand on recharge
+  la page ; la recocher juste avant **Submit**.
+
+**Le blocage : la vérification du domaine.** Sous *Verify domains*, Zoom liste **`pages.dev`** et
+affiche « *All domains must be verified* ». Le bouton **Submit** ne fait rien tant que ce domaine
+n'est pas vérifié. Zoom veut prouver qu'on possède le domaine des pages légales et des adresses de
+retour. Or `pages.dev` appartient à Cloudflare ; le groupe ne contrôle que `asbot.pages.dev`. Les
+méthodes proposées :
+
+| Méthode | Possible ? |
+|---|---|
+| Enregistrement DNS TXT sur `pages.dev` | Non (DNS de Cloudflare) |
+| Fichier HTML à `https://pages.dev/ZOOM_verify_….html` | Non (racine de Cloudflare) |
+| Balise `<meta>` sur la page d'accueil de `pages.dev` | Non |
+| **Approbation manuelle** : publier un message dans la rubrique *Marketplace* du forum des développeurs Zoom (devforum.zoom.us), lire le post *Domain Validation Explanation* ; un spécialiste répond avec des étapes | Oui, mais c'est un message **public** au nom du groupe |
+
+Pour appuyer une approbation manuelle, le fichier de vérification de Zoom est servi tel quel sur le
+sous-domaine du groupe : `public/ZOOM_verify_775138c799934bfc95b3a0251fb16817.html` (commit
+`bc4261a`). L'adresse en `.html` redirige (308) vers la même adresse sans extension, qui renvoie le
+contenu exact. **Ne pas modifier ni supprimer ce fichier.**
+
+**Deux façons de débloquer, à décider en groupe :**
+
+1. **Le forum Zoom** : publier la demande d'approbation manuelle (voir le tableau), en expliquant
+   que les pages sont sur `asbot.pages.dev` et que le fichier y est en ligne.
+2. **Un domaine que le groupe contrôle** : relier un sous-domaine (par exemple d'un domaine du
+   groupe) au projet Cloudflare Pages `asbot`, déplacer les adresses de l'app et des pages vers ce
+   domaine, puis faire la vérification par TXT ou par fichier HTML. Il faut l'accès au DNS de ce
+   domaine.
+
+**Après la soumission** : Zoom écrit au contact développeur (le courriel de service du groupe).
+Quelqu'un doit surveiller cette boîte et répondre. Zoom pourrait signaler le lien PayPal du bouton
+**7e Tradition** (sa règle sur les liens de paiement externes sur mobile).
 
 Après les changements, Zoom affiche un bandeau qui demande de régénérer l'*authorization URL*.
 L'installation du groupe en *Local test* (onglet Development) n'a pas été touchée.
@@ -852,9 +883,10 @@ indique sur la page *Users* qu'ajouter des utilisateurs avec licence demande d'a
 - [ ] **Mode invité** : aider les membres qui utilisent ASBot depuis un autre compte Zoom à faire
       le réglage local de la section 8.5 (Windows ou macOS), puis vérifier en réunion que l'erreur
       a disparu.
-- [ ] **Publier ASBot sur le Zoom Marketplace** (décidé le 28 novembre 2026, « Unlisted », Europe
-      comprise) : remplir l'identité légale de l'éditeur pour l'Europe, puis soumettre (section 7.1).
-      Ensuite, répondre aux courriels de Zoom pendant la relecture.
+- [ ] **Publier ASBot sur le Zoom Marketplace** (décidé le 28 novembre 2026, « Unlisted », sans
+      l'Europe) : **bloqué par la vérification du domaine `pages.dev`**. Choisir entre le forum Zoom
+      (approbation manuelle) et un domaine contrôlé par le groupe (section 7.1), puis recocher
+      l'attestation et cliquer **Submit**. Ensuite, répondre aux courriels de Zoom.
 - [ ] **iPhone/iPad** (décision « D6 » de Gerico, encore ouverte) : il faut un identifiant d'équipe
       Apple Developer. Le programme Apple Developer est payant (environ 119 $ CA par an) ; une
       exemption des frais existe pour les organismes sans but lucratif admissibles.
@@ -884,4 +916,6 @@ indique sur la page *Users* qu'ajouter des utilisateurs avec licence demande d'a
 | `0e8150c` | 28 nov. 2026 | Guide : ASBot sur Mac, vérifications et étapes (section 8.6) |
 | `18b64f3` | 28 nov. 2026 | Pages confidentialité, conditions, aide et documentation ; script des images de la fiche (publication) |
 | `cc164a3` | 28 nov. 2026 | Guide : ces nouvelles pages, les images de la fiche et où elles sont gardées |
-| (ce commit) | 28 nov. 2026 | Guide : dossier de publication rempli (section 7.1), ce qui reste avant de soumettre |
+| `d9743bf` | 28 nov. 2026 | Guide : dossier de publication rempli (section 7.1), ce qui reste avant de soumettre |
+| `bc4261a` | 28 nov. 2026 | Fichier de vérification de domaine de Zoom servi sur `asbot.pages.dev` |
+| (ce commit) | 28 nov. 2026 | Guide : Europe retirée, soumission bloquée par la vérification de `pages.dev` (section 7.1) |

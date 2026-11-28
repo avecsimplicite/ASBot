@@ -139,14 +139,27 @@ ASBot/
 ├── README.md              ← présentation courte, renvoie ici
 ├── functions/
 │   └── sheet.js           ← relais /sheet : lit la feuille Google côté serveur
+├── marketplace/
+│   └── make_assets.py     ← refait les images de la fiche Zoom (icône, couverture, captures, schéma)
 └── public/                ← tout ce qui est publié sur asbot.pages.dev
     ├── index.html         ← la structure de la page (titres, zones, liens du bas)
     ├── app.js             ← ce que fait la page (tableau, surlignage, boutons, Zoom)
     ├── style.css          ← l'apparence (couleurs, tailles, mode sombre)
     ├── messages.json      ← LES MESSAGES DES BOUTONS (le fichier qu'on modifie le plus)
     ├── _headers           ← en-têtes de sécurité exigés par Zoom (ne pas toucher)
-    └── oauth/index.html   ← page « ASBot est installé » après l'installation dans Zoom
+    ├── oauth/index.html   ← page « ASBot est installé » après l'installation dans Zoom
+    ├── privacy/index.html ← politique de confidentialité (FR + EN), exigée par Zoom
+    ├── terms/index.html   ← conditions d'utilisation (FR + EN)
+    ├── support/index.html ← page d'aide (FR + EN)
+    └── docs/index.html    ← ajouter, utiliser et retirer ASBot dans Zoom (FR + EN)
 ```
+
+Les quatre pages `privacy`, `terms`, `support` et `docs` existent pour la publication sur le Zoom
+Marketplace (section 7). Elles donnent le **courriel de service du groupe** comme contact, parce
+que Zoom et la loi européenne exigent un contact visible. Si ce courriel change, il faut le changer
+dans ces quatre pages. Les images de la fiche ne sont pas dans le dépôt :
+`marketplace/make_assets.py` les refait, avec des prénoms **fictifs** dans les captures. Une copie
+est gardée sur Eury dans `/home/gmusic/salix/production/asbot-marketplace-assets/`.
 
 ### La page (`public/`)
 
@@ -773,6 +786,8 @@ indique sur la page *Users* qu'ajouter des utilisateurs avec licence demande d'a
 | La mémoire de projet de Claude sur Eury | `/home/gmusic/.claude/projects/-home-gmusic/memory/project_asbot_zoom_panel.md` (notes de l'assistant ; ce guide fait foi pour le groupe) |
 | Le jeton GitHub du compte du groupe pour Claude | `/a/src/.mcp.github.as.json` sur Eury (ne jamais le copier ailleurs ni l'afficher) |
 | Les sauvegardes du manifeste de l'app Zoom | `/home/gmusic/salix/production/asbot-manifest-backups/` sur Eury (section 7) |
+| Les images de la fiche Marketplace | `/home/gmusic/salix/production/asbot-marketplace-assets/` sur Eury (refaites par `marketplace/make_assets.py`) |
+| Les pages légales et d'aide | https://asbot.pages.dev/privacy/ · /terms/ · /support/ · /docs/ |
 
 ---
 
@@ -823,4 +838,6 @@ indique sur la page *Users* qu'ajouter des utilisateurs avec licence demande d'a
 | `627a72e` | 12 nov. 2026 | Bouton **Partager ASBot** (invitation en réunion, sinon copie du lien) |
 | `24f53e1` | 12 nov. 2026 | Guide : Mobile activé pour Android par le manifeste ; marche à suivre et retour arrière |
 | `d078cb0` | 25 nov. 2026 | Guide : erreur du mode invité, réglage local par appareil (section 8.5) |
-| (ce commit) | 28 nov. 2026 | Guide : ASBot sur Mac, vérifications et étapes (section 8.6) |
+| `0e8150c` | 28 nov. 2026 | Guide : ASBot sur Mac, vérifications et étapes (section 8.6) |
+| `18b64f3` | 28 nov. 2026 | Pages confidentialité, conditions, aide et documentation ; script des images de la fiche (publication) |
+| (ce commit) | 28 nov. 2026 | Guide : ces nouvelles pages, les images de la fiche et où elles sont gardées |

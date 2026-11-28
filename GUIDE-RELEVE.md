@@ -71,6 +71,7 @@ groupe. Aucune contribution extérieure n'est nécessaire pour le faire vivre.
 | L'app ASBot est installée sur le compte Zoom du groupe | Visible dans **Apps → My apps** de Zoom de bureau |
 | Le bouton **Partager ASBot** choisit le bon mode | Testé dans un navigateur avec un faux SDK Zoom : invitation en réunion, copie si Zoom refuse, copie dans la fenêtre principale ou hors Zoom |
 | L'option **Mobile** est activée dans l'app Zoom (Android) | Réglage relu après rechargement et manifeste re-téléchargé le 12 novembre 2026 (section 7). Pas encore essayé sur un vrai téléphone |
+| La page fonctionne avec le moteur de Zoom sur **Mac** (WebKit, celui de Safari) | Testé le 28 novembre 2026 dans WebKit 26.0 : tableau, cinq boutons, copie, aucune erreur JavaScript. Les clients de bureau macOS et Windows sont pris en charge d'office ; Zoom n'a aucun réglage à activer pour eux (section 7) |
 
 ### Ce qui n'est pas encore fait ou pas encore vérifié
 
@@ -515,6 +516,7 @@ ASBot sur le Marketplace.
 | Features → Surface | Zoom App SDK | **activé**, 4 APIs : `getUserContext`, `openUrl`, `sendAppInvitationToAllParticipants`, `sendMessageToChat` |
 | Features → Surface | Guest mode | **activé**, avec *Ability to test guest mode* coché (revérifié le 25 novembre 2026). Tant que l'app n'est pas publiée, chaque participant invité doit aussi activer le test du mode invité sur son ordinateur (section 8.5) |
 | Features → Surface | Mobile | **activé** (Android), case de certification « in-app purchase » cochée ; identifiant Apple vide, donc pas d'iPhone/iPad. Activé par le manifeste le 12 novembre 2026 (voir plus bas) |
+| Features → Surface | Ordinateurs (Windows, macOS) | **Aucun réglage** : Zoom prend toujours en charge les clients de bureau. Le manifeste (`zoom_client_support`) ne propose que Mobile, Zoom Rooms et le client PWA (vérifié le 28 novembre 2026) |
 | Scopes | Scope | **`zoomapp:inmeeting`** (« Enable Zoom App within Zoom Meeting Client ») |
 | Local test | Installation | Ajoutée au compte Zoom du groupe (*Remove App* visible) |
 
@@ -705,6 +707,54 @@ Sources : guide « Guest Mode » de Zoom
 (https://developers.zoom.us/docs/zoom-apps/guides/guest-mode/) et le fil
 https://devforum.zoom.us/t/guest-mode-error-in-unpublished-app/77031 .
 
+### 8.6 ASBot sur un Mac (client Zoom de bureau, macOS)
+
+Fin novembre 2026, un membre a signalé qu'ASBot ne fonctionnait pas sur son MacBook Pro. Ce qui a
+été vérifié le 28 novembre 2026 :
+
+- **La page** fonctionne avec le moteur qu'utilise Zoom sur Mac (WebKit), sans erreur (section 2).
+- **Les réglages de l'app** n'ont rien de propre au Mac : les ordinateurs sont pris en charge d'office
+  (section 7), et la configuration est inchangée depuis le 25 novembre.
+- **Le compte Zoom compte.** Tant qu'ASBot n'est **pas publié**, seuls les utilisateurs du compte
+  Zoom du groupe peuvent l'ajouter. Ce compte n'a que deux utilisateurs : le compte du groupe
+  lui-même et un seul membre. Un membre connecté avec **son propre compte Zoom** ne trouvera donc
+  pas ASBot dans *Apps*. Il peut seulement l'ouvrir en **mode invité**, quand quelqu'un qui a l'app
+  l'invite pendant une réunion.
+
+**Sur le Mac, selon le compte utilisé :**
+
+1. **Avec le compte Zoom du groupe** (ASBot y est déjà installé) : se connecter à Zoom avec ce
+   compte, démarrer ou rejoindre la réunion, cliquer **Apps** dans la barre du bas (ou
+   **Plus (…) → Apps**), puis **ASBot**. Si ASBot n'apparaît pas, quitter Zoom (**Cmd+Q**) et le
+   rouvrir.
+2. **Avec son propre compte Zoom** (mode invité) :
+   - ouvrir l'app **Terminal** (Spotlight : **Cmd+Espace**, taper « Terminal »), coller cette
+     ligne, puis **Entrée** :
+
+     ```bash
+     defaults write ZoomChat enableGuestModeTesting true
+     ```
+
+   - vérifier avec `defaults read ZoomChat enableGuestModeTesting`, qui doit afficher `1` ;
+   - quitter Zoom complètement (**Cmd+Q**), puis le rouvrir ;
+   - en réunion, attendre l'invitation d'une personne qui a ASBot (**Ouvrir pour tout le monde**
+     ou **Partager ASBot**) et l'accepter. Sans cette invitation, ASBot ne s'ouvre pas en mode
+     invité.
+
+**À vérifier aussi sur le Mac :**
+
+- **La version de Zoom** : menu **zoom.us → Check for Updates** (*Rechercher des mises à jour*). Le
+  mode invité exige au moins la version 5.10.6.
+- **Les apps Zoom permises sur le compte utilisé** : sur https://zoom.us → *Paramètres*, chercher
+  « Zoom Apps » et vérifier que l'option n'est pas désactivée. Si le bouton **Apps** manque dans la
+  réunion, c'est la première chose à regarder.
+- Si une **erreur** s'affiche, noter son texte exact. « *not allowed to use this Zoom App in guest
+  mode* » signifie que le réglage local du point 2 manque ou que Zoom n'a pas été redémarré.
+
+**Les solutions durables** (décisions à prendre en groupe, section 10) : publier ASBot sur le
+Marketplace, ou ajouter les membres concernés comme utilisateurs du compte Zoom du groupe. Zoom
+indique sur la page *Users* qu'ajouter des utilisateurs avec licence demande d'acheter des licences.
+
 ---
 
 ## 9. Où se trouvent les choses
@@ -739,6 +789,8 @@ https://devforum.zoom.us/t/guest-mode-error-in-unpublished-app/77031 .
 - [ ] **Essayer ASBot sur un téléphone Android** dans une vraie réunion. Attention : un membre qui
       n'est pas sur le compte du groupe y ouvre ASBot en mode invité, et Zoom ne documente pas de
       réglage local sur téléphone (section 8.5).
+- [ ] **MacBook Pro** : faire sur le Mac les étapes de la section 8.6, puis noter le résultat ici
+      (ASBot ouvert, ou texte exact de l'erreur).
 - [ ] **Mode invité** : aider les membres qui utilisent ASBot depuis un autre compte Zoom à faire
       le réglage local de la section 8.5 (Windows ou macOS), puis vérifier en réunion que l'erreur
       a disparu.
@@ -770,4 +822,5 @@ https://devforum.zoom.us/t/guest-mode-error-in-unpublished-app/77031 .
 | `17bc065` | 12 nov. 2026 | Ce guide de relève |
 | `627a72e` | 12 nov. 2026 | Bouton **Partager ASBot** (invitation en réunion, sinon copie du lien) |
 | `24f53e1` | 12 nov. 2026 | Guide : Mobile activé pour Android par le manifeste ; marche à suivre et retour arrière |
-| (ce commit) | 25 nov. 2026 | Guide : erreur du mode invité, réglage local par appareil (section 8.5) |
+| `d078cb0` | 25 nov. 2026 | Guide : erreur du mode invité, réglage local par appareil (section 8.5) |
+| (ce commit) | 28 nov. 2026 | Guide : ASBot sur Mac, vérifications et étapes (section 8.6) |

@@ -91,8 +91,10 @@ groupe. Aucune contribution extérieure n'est nécessaire pour le faire vivre.
 - **Téléphones** : *Mobile* est activé pour **Android** depuis le 12 novembre 2026, mais personne
   ne l'a encore essayé sur un téléphone dans une réunion. **iPhone/iPad : pas encore** ; Zoom
   demande un identifiant d'équipe Apple Developer, que le groupe n'a pas (section 10).
-- **Publication sur le Zoom Marketplace** : l'app est en *brouillon* (Draft), installée seulement
-  sur le compte Zoom du groupe par le mode « Local test ». Elle n'est pas publiée.
+- **Publication sur le Zoom Marketplace** : décidée le 28 novembre 2026, en **« Unlisted »** (pas
+  dans la recherche du Marketplace, installable par lien) et **disponible en Europe**. Le dossier de
+  l'onglet *Production* est rempli (section 7.1), sauf l'identité légale de l'éditeur pour l'Europe.
+  ASBot n'est pas encore soumis à Zoom.
 
 ### La limite Linux et comment la contourner
 
@@ -576,6 +578,47 @@ Certains réglages ne s'enregistrent pas depuis les pages. Le 12 novembre 2026, 
 Les manifestes de ce changement (original, modifié, et celui relu après l'envoi) sont gardés sur
 Eury dans `/home/gmusic/salix/production/asbot-manifest-backups/`. Ils ne contiennent aucun secret.
 
+### 7.1 Publication sur le Marketplace (onglet Production)
+
+Décidé le 28 novembre 2026 : publier ASBot en **« Unlisted »** (il n'apparaît pas dans la recherche
+du Marketplace et s'installe par le lien de sa fiche) et le rendre **disponible en Europe**. Ce
+réglage de visibilité peut être changé à tout moment (*App listing → EU & discoverability*).
+
+**Déjà rempli le 28 novembre 2026, onglet Production** (chaque page relue après rechargement) :
+
+- *Basic information* : contact développeur = le compte de service du groupe ; adresse de retour
+  OAuth `https://asbot.pages.dev/oauth`.
+- *Surface* : adresse d'accueil `https://asbot.pages.dev/`, et une raison d'une ligne pour les deux
+  domaines qui en demandent une (`asbot.pages.dev`, `sites.google.com`).
+- *Scopes* : description de `zoomapp:inmeeting`.
+- *App listing → App information* : nom du groupe (Avec Simplicité), descriptions courte et longue
+  (FR + EN), icône, couverture, trois captures (prénoms fictifs), ajout « From Marketplace »,
+  catégories *Productivity* et *Collaboration*, secteur *Other*.
+- *App listing → Link & support* : les quatre pages `privacy`, `terms`, `support`, `docs` (section 3),
+  et la case « cette page explique les droits des personnes ».
+- *Technical Design* : description des technologies, schéma d'architecture, et réponses honnêtes.
+  « Non » au processus de développement sécurisé, aux tests SAST/DAST et aux tests d'intrusion.
+  « Oui » à TLS 1.2 ou plus : vérifié, TLS 1.0 et 1.1 sont refusés par `asbot.pages.dev`. « Non »
+  aux jetons de webhook, parce qu'ASBot ne reçoit aucun événement de Zoom. « Non » à la conservation
+  de données d'utilisateurs Zoom.
+
+**Reste à faire pour soumettre :**
+
+1. *App listing → EU & discoverability* : **l'identité légale de l'éditeur** (nom, adresse,
+   courriel, téléphone, 4 derniers chiffres d'un compte bancaire, numéro d'entreprise de type DUNS,
+   nom de la banque, pièce d'identité ou d'enregistrement, et la déclaration). La personne
+   responsable du groupe la saisit **directement dans la page**. Ces renseignements ne vont jamais
+   dans ce guide ni dans un chat. Si le groupe n'a pas de numéro ou de document d'enregistrement,
+   on peut désactiver « Available in the EU » pour soumettre sans eux.
+2. *Publish* : vérifier que la liste « The following fields are required » est vide, puis
+   **Submit for review**.
+3. Pendant la relecture, Zoom écrit au contact développeur (le courriel de service du groupe).
+   Quelqu'un doit surveiller cette boîte et répondre. Zoom pourrait signaler le lien PayPal du bouton
+   **7e Tradition** (sa règle sur les liens de paiement externes sur mobile).
+
+Après les changements, Zoom affiche un bandeau qui demande de régénérer l'*authorization URL*.
+L'installation du groupe en *Local test* (onglet Development) n'a pas été touchée.
+
 ### L'impasse à éviter : l'ancienne app ASBot de 2022
 
 Le compte a **deux** apps nommées ASBot. Celle de 2022 (ID `9FCuanfvRTifq75SRiAwrQ`, état
@@ -809,9 +852,9 @@ indique sur la page *Users* qu'ajouter des utilisateurs avec licence demande d'a
 - [ ] **Mode invité** : aider les membres qui utilisent ASBot depuis un autre compte Zoom à faire
       le réglage local de la section 8.5 (Windows ou macOS), puis vérifier en réunion que l'erreur
       a disparu.
-- [ ] **Publier ASBot sur le Zoom Marketplace ?** C'est la seule voie pour que le mode invité marche
-      sans réglage sur chaque appareil, téléphones compris. Il faut une relecture par Zoom (domaines,
-      politique de confidentialité, conditions d'utilisation). Décision à prendre en groupe.
+- [ ] **Publier ASBot sur le Zoom Marketplace** (décidé le 28 novembre 2026, « Unlisted », Europe
+      comprise) : remplir l'identité légale de l'éditeur pour l'Europe, puis soumettre (section 7.1).
+      Ensuite, répondre aux courriels de Zoom pendant la relecture.
 - [ ] **iPhone/iPad** (décision « D6 » de Gerico, encore ouverte) : il faut un identifiant d'équipe
       Apple Developer. Le programme Apple Developer est payant (environ 119 $ CA par an) ; une
       exemption des frais existe pour les organismes sans but lucratif admissibles.
@@ -840,4 +883,5 @@ indique sur la page *Users* qu'ajouter des utilisateurs avec licence demande d'a
 | `d078cb0` | 25 nov. 2026 | Guide : erreur du mode invité, réglage local par appareil (section 8.5) |
 | `0e8150c` | 28 nov. 2026 | Guide : ASBot sur Mac, vérifications et étapes (section 8.6) |
 | `18b64f3` | 28 nov. 2026 | Pages confidentialité, conditions, aide et documentation ; script des images de la fiche (publication) |
-| (ce commit) | 28 nov. 2026 | Guide : ces nouvelles pages, les images de la fiche et où elles sont gardées |
+| `cc164a3` | 28 nov. 2026 | Guide : ces nouvelles pages, les images de la fiche et où elles sont gardées |
+| (ce commit) | 28 nov. 2026 | Guide : dossier de publication rempli (section 7.1), ce qui reste avant de soumettre |

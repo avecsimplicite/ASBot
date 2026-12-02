@@ -93,8 +93,9 @@ groupe. Aucune contribution extérieure n'est nécessaire pour le faire vivre.
   demande un identifiant d'équipe Apple Developer, que le groupe n'a pas (section 10).
 - **Publication sur le Zoom Marketplace** : décidée le 28 novembre 2026, en **« Unlisted »** (pas
   dans la recherche du Marketplace, installable par lien), **sans l'Europe** (décision de Gerico,
-  28 novembre, 14 h 35). Le dossier est complet, mais **la soumission est bloquée** : Zoom exige de
-  vérifier le domaine `pages.dev`, qui appartient à Cloudflare (section 7.1). ASBot n'est pas soumis.
+  28 novembre, 14 h 35). Depuis le 2 décembre 2026, l'onglet *Production* utilise
+  `asbot.gmusicassembly.com`, et Zoom a vérifié `gmusicassembly.com`. Reste à faire servir ASBot à ce
+  sous-domaine (deux réglages Cloudflare), puis à soumettre (section 7.1). ASBot n'est pas soumis.
 
 ### La limite Linux et comment la contourner
 
@@ -154,7 +155,7 @@ ASBot/
     ├── terms/index.html   ← conditions d'utilisation (FR + EN)
     ├── support/index.html ← page d'aide (FR + EN)
     ├── docs/index.html    ← ajouter, utiliser et retirer ASBot dans Zoom (FR + EN)
-    └── ZOOM_verify_….html ← fichier de vérification de domaine de Zoom (ne pas modifier, section 7.1)
+    └── ZOOM_verify_….html ← ancien fichier de vérification Zoom pour pages.dev (ne sert plus, section 7.1)
 ```
 
 Les quatre pages `privacy`, `terms`, `support` et `docs` existent pour la publication sur le Zoom
@@ -254,6 +255,7 @@ comptes.
 | **Cloudflare** | Compte du groupe (courriel de service) | Le projet Pages **asbot** → `asbot.pages.dev`. L'app GitHub « Cloudflare Pages » est installée sur le compte `avecsimplicite` | https://dash.cloudflare.com, connexion par navigateur |
 | **Zoom** | Compte Zoom du groupe (courriel de service) | Les réunions du groupe ; l'app ASBot installée sur ce compte ; l'espace développeur du Marketplace | L'app Zoom de bureau sur Eury est connectée à ce compte. Marketplace : https://marketplace.zoom.us, connexion par navigateur |
 | **App Zoom ASBot (celle qui sert)** | App *user-managed*, ID **`LWZN1ZQuS6Ga8cB5D0ARkA`** | Les réglages de la section 7 | Dans le Marketplace, compte Zoom du groupe : https://marketplace.zoom.us/develop/applications/LWZN1ZQuS6Ga8cB5D0ARkA/information?mode=dev |
+| **Domaine `gmusicassembly.com`** | Domaine personnel prêté par un serviteur ; son DNS est dans le compte Cloudflare personnel de cette personne | Le sous-domaine `asbot.gmusicassembly.com` des adresses *Production* de l'app Zoom (section 7.1), et la vérification Zoom du domaine (fichier servi par le nginx d'Eury) | Chez la personne qui prête le domaine. Si elle quitte le service, il faudra un autre domaine, puis refaire les adresses *Production* et la vérification (section 7.1) |
 | **Google** | Le compte Google propriétaire de la feuille et du site du groupe | La feuille « Posts mensuels » et le site https://sites.google.com/jgwill.com/serviteur/accueil | À compléter par le serviteur sortant : quel compte possède la feuille, et qui peut la modifier |
 
 **Ce que la personne qui arrive doit recevoir** (hors de ce dépôt) :
@@ -515,8 +517,7 @@ Pas besoin de se déconnecter de Zoom, ni de réinstaller l'app.
 Où : https://marketplace.zoom.us → connexion avec le compte Zoom du groupe → **Develop** /
 **Created apps** → **ASBot** (*User Managed*). Toujours travailler dans l'onglet **Development** :
 c'est la configuration qu'utilise l'installation du groupe (*Local test*). L'onglet
-**Production** n'est pas configuré ; il ne servira que si le groupe décide un jour de publier
-ASBot sur le Marketplace.
+**Production** sert à la publication sur le Marketplace (section 7.1).
 
 ### Réglages en place (vérifiés le 12 novembre 2026) — à garder tels quels
 
@@ -605,47 +606,69 @@ réglages peuvent être changés à tout moment (*App listing → EU & discovera
   aux jetons de webhook, parce qu'ASBot ne reçoit aucun événement de Zoom. « Non » à la conservation
   de données d'utilisateurs Zoom.
 
-**Page *Publish*, état au 28 novembre 2026 :**
+**Le domaine : `asbot.gmusicassembly.com` (décision du 2 décembre 2026).** Zoom exige de vérifier le
+domaine des pages légales et des adresses de retour. `pages.dev` appartient à Cloudflare et ne peut
+pas être vérifié : le 28 novembre, Zoom affichait « *All domains must be verified* » pour `pages.dev`
+et le bouton **Submit** ne faisait rien. Le 2 décembre 2026, décision : utiliser un sous-domaine de
+**`gmusicassembly.com`**, un domaine personnel prêté gratuitement au groupe par un serviteur, qui en
+gère le DNS (section 4).
 
-- La liste « The following fields are required » est **vide**.
-- *Release notes for the app reviewer* : rempli en anglais (comment tester, le cas du domaine, le
-  lien de la 7e Tradition) ; gardé après rechargement.
-- *App activation* : « Activate my app immediately after it is approved ».
-- *Test account* : « No account required ».
-- Les cases « I agree to Zoom's Marketplace developer agreement » et « …all information and
-  statements provided on this form are true and correct » : la seconde se décoche quand on recharge
-  la page ; la recocher juste avant **Submit**.
+**Fait le 2 décembre 2026, chaque point relu après rechargement :**
 
-**Le blocage : la vérification du domaine.** Sous *Verify domains*, Zoom liste **`pages.dev`** et
-affiche « *All domains must be verified* ». Le bouton **Submit** ne fait rien tant que ce domaine
-n'est pas vérifié. Zoom veut prouver qu'on possède le domaine des pages légales et des adresses de
-retour. Or `pages.dev` appartient à Cloudflare ; le groupe ne contrôle que `asbot.pages.dev`. Les
-méthodes proposées :
+- Onglet *Production* seulement :
+  - adresse de retour OAuth `https://asbot.gmusicassembly.com/oauth` (Zoom l'ajoute de lui-même à la
+    liste d'autorisation, où l'ancienne adresse `asbot.pages.dev/oauth` reste aussi, verrouillée) ;
+  - adresse d'accueil `https://asbot.gmusicassembly.com/` ;
+  - domaine autorisé `asbot.gmusicassembly.com` (sa raison d'une ligne est restée) ;
+  - les quatre pages `https://asbot.gmusicassembly.com/privacy/`, `/terms/`, `/support/`, `/docs/` ;
+  - le texte de *Technical Design* et les notes pour le relecteur, qui nomment la nouvelle adresse.
+- L'onglet *Development* **n'a pas changé** : l'installation du groupe (*Local test*) continue
+  d'utiliser `asbot.pages.dev`.
+- **`gmusicassembly.com` est « VERIFIED »** dans Zoom, par la méthode du fichier HTML. Le fichier est
+  servi à `https://gmusicassembly.com/ZOOM_verify_61d6be1d80594eabbcf436a26c1c221a.html` par le
+  serveur nginx d'Eury qui sert `gmusicassembly.com` : fichier
+  `/home/gmusic/salix/production/ngrok-mux/nginx.conf`, bloc `location =` commenté « ASBot », juste
+  après la ligne `server_name gmusicassembly.com …`. **Ne pas retirer ce bloc.**
+- Page *Publish* : la liste des champs requis est vide ; Europe désactivée et « Unlisted »
+  (*EU & discoverability*) ; « Activate my app immediately after it is approved » ; « No account
+  required ». La case « …all information and statements provided on this form are true and correct »
+  se décoche quand on recharge la page : la recocher juste avant **Submit**.
+- L'ancien fichier `public/ZOOM_verify_775138c799934bfc95b3a0251fb16817.html` (fait pour `pages.dev`,
+  commit `bc4261a`) ne sert plus. On peut le supprimer.
 
-| Méthode | Possible ? |
-|---|---|
-| Enregistrement DNS TXT sur `pages.dev` | Non (DNS de Cloudflare) |
-| Fichier HTML à `https://pages.dev/ZOOM_verify_….html` | Non (racine de Cloudflare) |
-| Balise `<meta>` sur la page d'accueil de `pages.dev` | Non |
-| **Approbation manuelle** : publier un message dans la rubrique *Marketplace* du forum des développeurs Zoom (devforum.zoom.us), lire le post *Domain Validation Explanation* ; un spécialiste répond avec des étapes | Oui, mais c'est un message **public** au nom du groupe |
+**Reste avant de soumettre :**
 
-Pour appuyer une approbation manuelle, le fichier de vérification de Zoom est servi tel quel sur le
-sous-domaine du groupe : `public/ZOOM_verify_775138c799934bfc95b3a0251fb16817.html` (commit
-`bc4261a`). L'adresse en `.html` redirige (308) vers la même adresse sans extension, qui renvoie le
-contenu exact. **Ne pas modifier ni supprimer ce fichier.**
+1. **Faire servir ASBot à `asbot.gmusicassembly.com`.** Deux réglages Cloudflare, dans deux comptes
+   différents, **dans cet ordre** :
+   1. compte Cloudflare **du groupe** : *Workers & Pages* → **asbot** → *Custom domains* → **Set up a
+      custom domain** → `asbot.gmusicassembly.com` → *Continue*. Comme la zone n'est pas dans ce
+      compte, Cloudflare affiche le CNAME à créer ailleurs ;
+   2. compte Cloudflare **qui gère `gmusicassembly.com`** : *gmusicassembly.com* → *DNS* → *Records* →
+      **Add record** : type `CNAME`, nom `asbot`, cible `asbot.pages.dev`, *Proxy status* **DNS only**
+      (nuage gris) → *Save*. Ce nom précis passe avant l'enregistrement générique `*` de la zone.
 
-**Deux façons de débloquer, à décider en groupe :**
+   Pourquoi cet ordre et « DNS only » : la documentation de Cloudflare demande d'ajouter le domaine
+   dans le projet Pages **avant** de créer le CNAME (sinon erreur 522). Elle prévoit le cas d'un
+   sous-domaine dont le DNS est ailleurs, et « DNS only » fait traiter la zone de l'autre compte comme
+   un DNS externe. Un CNAME *proxied* (nuage orange) d'un compte Cloudflare vers un autre peut donner
+   l'erreur 1014. Attendre ensuite que *Custom domains* affiche **Active** : Cloudflare émet le
+   certificat, et les enregistrements CAA de `gmusicassembly.com` l'autorisent.
+2. **Vérifier** : `https://asbot.gmusicassembly.com/` et `https://asbot.gmusicassembly.com/sheet`
+   répondent 200, avec les quatre en-têtes de sécurité. Dans Zoom, *Features → Surface* (onglet
+   *Production*) : l'avertissement « *Home URL is missing required owasp response header(s)* » doit
+   disparaître. Il est normal tant que le sous-domaine ne sert rien.
+3. **Soumettre**, avec le oui de Gerico : recocher la case, puis **Submit**.
 
-1. **Le forum Zoom** : publier la demande d'approbation manuelle (voir le tableau), en expliquant
-   que les pages sont sur `asbot.pages.dev` et que le fichier y est en ligne.
-2. **Un domaine que le groupe contrôle** : relier un sous-domaine (par exemple d'un domaine du
-   groupe) au projet Cloudflare Pages `asbot`, déplacer les adresses de l'app et des pages vers ce
-   domaine, puis faire la vérification par TXT ou par fichier HTML. Il faut l'accès au DNS de ce
-   domaine.
+Si le branchement entre les deux comptes échoue, la solution de rechange qui ne dépend pas d'Eury est
+un *Worker* dans le compte qui gère `gmusicassembly.com`, sur la route `asbot.gmusicassembly.com/*`,
+qui relaie chaque requête vers `asbot.pages.dev`. Les adresses dans Zoom restent alors les mêmes.
 
 **Après la soumission** : Zoom écrit au contact développeur (le courriel de service du groupe).
 Quelqu'un doit surveiller cette boîte et répondre. Zoom pourrait signaler le lien PayPal du bouton
-**7e Tradition** (sa règle sur les liens de paiement externes sur mobile).
+**7e Tradition** (sa règle sur les liens de paiement externes sur mobile), et le domaine
+`googleusercontent.com` de la liste des domaines autorisés, que Zoom marque « *Domain violates Zoom
+App Marketplace domain policy* » (il permet de servir du contenu d'utilisateurs). La page n'en a plus
+besoin depuis le relais `/sheet`.
 
 Après les changements, Zoom affiche un bandeau qui demande de régénérer l'*authorization URL*.
 L'installation du groupe en *Local test* (onglet Development) n'a pas été touchée.
@@ -861,7 +884,8 @@ indique sur la page *Users* qu'ajouter des utilisateurs avec licence demande d'a
 | Le jeton GitHub du compte du groupe pour Claude | `/a/src/.mcp.github.as.json` sur Eury (ne jamais le copier ailleurs ni l'afficher) |
 | Les sauvegardes du manifeste de l'app Zoom | `/home/gmusic/salix/production/asbot-manifest-backups/` sur Eury (section 7) |
 | Les images de la fiche Marketplace | `/home/gmusic/salix/production/asbot-marketplace-assets/` sur Eury (refaites par `marketplace/make_assets.py`) |
-| Les pages légales et d'aide | https://asbot.pages.dev/privacy/ · /terms/ · /support/ · /docs/ |
+| Les pages légales et d'aide | https://asbot.pages.dev/privacy/ · /terms/ · /support/ · /docs/ (dans Zoom *Production* : mêmes chemins sous https://asbot.gmusicassembly.com) |
+| La vérification Zoom de `gmusicassembly.com` | Bloc `location = /ZOOM_verify_61d6be1d80594eabbcf436a26c1c221a.html` dans `/home/gmusic/salix/production/ngrok-mux/nginx.conf` sur Eury (section 7.1) |
 
 ---
 
@@ -884,9 +908,9 @@ indique sur la page *Users* qu'ajouter des utilisateurs avec licence demande d'a
       le réglage local de la section 8.5 (Windows ou macOS), puis vérifier en réunion que l'erreur
       a disparu.
 - [ ] **Publier ASBot sur le Zoom Marketplace** (décidé le 28 novembre 2026, « Unlisted », sans
-      l'Europe) : **bloqué par la vérification du domaine `pages.dev`**. Choisir entre le forum Zoom
-      (approbation manuelle) et un domaine contrôlé par le groupe (section 7.1), puis recocher
-      l'attestation et cliquer **Submit**. Ensuite, répondre aux courriels de Zoom.
+      l'Europe ; domaine `gmusicassembly.com` vérifié le 2 décembre) : faire les deux réglages
+      Cloudflare de la section 7.1, vérifier `asbot.gmusicassembly.com` et `/sheet`, puis, avec le oui
+      de Gerico, recocher l'attestation et cliquer **Submit**. Ensuite, répondre aux courriels de Zoom.
 - [ ] **iPhone/iPad** (décision « D6 » de Gerico, encore ouverte) : il faut un identifiant d'équipe
       Apple Developer. Le programme Apple Developer est payant (environ 119 $ CA par an) ; une
       exemption des frais existe pour les organismes sans but lucratif admissibles.
@@ -918,4 +942,5 @@ indique sur la page *Users* qu'ajouter des utilisateurs avec licence demande d'a
 | `cc164a3` | 28 nov. 2026 | Guide : ces nouvelles pages, les images de la fiche et où elles sont gardées |
 | `d9743bf` | 28 nov. 2026 | Guide : dossier de publication rempli (section 7.1), ce qui reste avant de soumettre |
 | `bc4261a` | 28 nov. 2026 | Fichier de vérification de domaine de Zoom servi sur `asbot.pages.dev` |
-| (ce commit) | 28 nov. 2026 | Guide : Europe retirée, soumission bloquée par la vérification de `pages.dev` (section 7.1) |
+| `c46b9e4` | 28 nov. 2026 | Guide : Europe retirée, soumission bloquée par la vérification de `pages.dev` (section 7.1) |
+| (ce commit) | 2 déc. 2026 | Guide : `asbot.gmusicassembly.com` dans Zoom *Production*, `gmusicassembly.com` vérifié, deux réglages Cloudflare à faire (section 7.1) |
